@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>California Housing Predictor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="page">
+        <section class="card">
+            <h1>California Housing Predictor</h1>
+            <p class="subtitle">Model: <strong>{{ model_name }}</strong></p>
+
+            {% if model_error %}
+                <p class="alert alert-error">Model loading error: {{ model_error }}</p>
+            {% endif %}
+
+            <form method="post" class="form-grid">
+                {% for feature in numerical_features %}
+                    <label>
+                        <span>{{ feature }}</span>
+                        <input
+                            type="number"
+                            step="any"
+                            name="{{ feature }}"
+                            value="{{ form_values[feature] }}"
+                            required
+                        >
+                    </label>
+                {% endfor %}
+
+                {% for feature in categorical_features %}
+                    <label>
+                        <span>{{ feature }}</span>
+                        <input
+                            type="text"
+                            name="{{ feature }}"
+                            value="{{ form_values[feature] }}"
+                            list="{{ feature }}_options"
+                            required
+                        >
+                        <datalist id="{{ feature }}_options">
+                            {% for option in categorical_options.get(feature, []) %}
+                                <option value="{{ option }}"></option>
+                            {% endfor %}
+                        </datalist>
+                    </label>
+                {% endfor %}
+
+                <button type="submit">Predict</button>
+            </form>
+
+            {% if prediction is not none %}
+                <div class="result">
+                    Predicted median house value: <strong>${{ "{:,.2f}".format(prediction) }}</strong>
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <p class="alert alert-error">{{ error }}</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
